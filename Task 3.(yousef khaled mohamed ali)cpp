@@ -1,0 +1,156 @@
+#include <iostream>
+#include <set>
+#include <vector>
+#include <map>
+#include <queue>
+#include <algorithm>
+
+using namespace std;
+
+set<int> moveNFA(set<int> states, char symbol)
+{
+    set<int> result;
+
+    for (int state : states)
+    {
+        switch (state)
+        {
+            case 0:
+                if (symbol == '0')
+                {
+                    result.insert(0);
+                    result.insert(1);
+                }
+                if (symbol == '1')
+                {
+                    result.insert(1);
+                }
+                break;
+
+            case 1:
+                if (symbol == '1')
+                {
+                    result.insert(0);
+                    result.insert(1);
+                }
+                break;
+        }
+    }
+
+    return result;
+}
+
+int findIndex(vector<set<int>> &list, set<int> target)
+{
+    for (int i = 0; i < list.size(); i++)
+        if (list[i] == target)
+            return i;
+
+    return -1;
+}
+
+string getLabel(int index)
+{
+    char c = 'A' + index;
+    return string(1, c);
+}
+
+void convertNFAtoDFA()
+{
+    char alphabet[2] = {'0','1'};
+    set<int> finalNFA = {1};
+
+    vector<set<int>> dfaStates;
+    map<int, map<char,int>> transitions;
+    queue<set<int>> q;
+
+    set<int> start = {0};
+
+    dfaStates.push_back(start);
+    q.push(start);
+
+    while(!q.empty())
+    {
+        set<int> current = q.front();
+        q.pop();
+
+        int currentIndex = findIndex(dfaStates, current);
+
+        for(char sym : alphabet)
+        {
+            set<int> next = moveNFA(current, sym);
+
+            if(next.empty())
+                continue;
+
+            int nextIndex = findIndex(dfaStates, next);
+
+            if(nextIndex == -1)
+            {
+                dfaStates.push_back(next);
+                q.push(next);
+                nextIndex = dfaStates.size() - 1;
+            }
+
+            transitions[currentIndex][sym] = nextIndex;
+        }
+    }
+
+    cout << "DFA Transition Table\n";
+    cout << "========================================\n";
+
+    for(int i = 0; i < dfaStates.size(); i++)
+    {
+        string label = getLabel(i);
+
+        cout << (i==0 ? "-> " : "   ");
+        cout << label << "   {";
+
+        int count = 0;
+        for(int s : dfaStates[i])
+        {
+            cout << "q" << s;
+            count++;
+            if(count < dfaStates[i].size()) cout << ",";
+        }
+        cout << "}   ";
+
+        string on0 = transitions[i].count('0') ? getLabel(transitions[i]['0']) : "∅";
+        string on1 = transitions[i].count('1') ? getLabel(transitions[i]['1']) : "∅";
+
+        cout << "0->" << on0 << "   ";
+        cout << "1->" << on1 << "   ";
+
+        bool isFinal = false;
+        for(int s : dfaStates[i])
+            if(finalNFA.count(s))
+                isFinal = true;
+
+        if(isFinal) cout << "(Final)";
+
+        cout << endl;
+    }
+
+    cout << "\nTotal DFA States: " << dfaStates.size() << endl;
+
+    cout << "Final States: ";
+    for(int i = 0; i < dfaStates.size(); i++)
+    {
+        for(int s : dfaStates[i])
+        {
+            if(finalNFA.count(s))
+            {
+                cout << getLabel(i) << " ";
+                break;
+            }
+        }
+    }
+
+    cout << endl;
+}
+
+int main()
+{
+    convertNFAtoDFA();
+    return 0;
+}

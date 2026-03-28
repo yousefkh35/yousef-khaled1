@@ -1,0 +1,74 @@
+#include <iostream>
+#include <set>
+#include <string>
+
+using namespace std;
+
+bool NFA_recognizer(string s)
+{
+    set<int> currentStates = {0};
+
+    for (int i = 0; i < s.length(); i++)
+    {
+        char ch = s[i];
+        set<int> nextStates;
+
+        for (int state : currentStates)
+        {
+            switch (state)
+            {
+                case 0:
+                    if (ch == 'a')
+                    {
+                        nextStates.insert(0);
+                        nextStates.insert(1);
+                    }
+                    else if (ch == 'b')
+                    {
+                        nextStates.insert(0);
+                    }
+                    else
+                        return false;
+                    break;
+
+                case 1:
+                    if (ch == 'b')
+                    {
+                        nextStates.insert(1);
+                        nextStates.insert(2);
+                    }
+                    else if (ch != 'a')
+                        return false;
+                    break;
+
+                case 2:
+                    break;
+            }
+        }
+
+        currentStates = nextStates;
+
+        if (currentStates.empty())
+            return false;
+    }
+
+    if (currentStates.count(2))
+        return true;
+    else
+        return false;
+}
+
+int main()
+{
+    string token;
+
+    cout << "Enter String: ";
+    cin >> token;
+
+    if (NFA_recognizer(token))
+        cout << "accepted" << endl;
+    else
+        cout << "rejected" << endl;
+
+    return 0;
+}
